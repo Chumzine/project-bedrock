@@ -8,7 +8,7 @@ InnovateMart's first production deployment of the Online Boutique microservices 
 
 ## Architecture
 
-![Project Bedrock architecture](architecture.drawio.png)
+![Project Bedrock architecture](architecture.png)
 
 Traffic flows from the internet to an Application Load Balancer, which the AWS Load Balancer Controller creates from the `boutique-ingress` Ingress, to the `frontend` service on the EKS nodes. The 11 services run in the `online-boutique` namespace. The cart service stores carts in ElastiCache for Redis (`bedrock-cart-redis`) instead of the chart's in-cluster Redis. The Redis address is stored in Secrets Manager (`project-bedrock/cart-redis`) and passed to Helm at deploy time, so it is never committed.
 
