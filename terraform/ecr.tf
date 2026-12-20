@@ -26,8 +26,8 @@ resource "aws_ecr_repository" "svc" {
 }
 
 resource "aws_ecr_lifecycle_policy" "svc" {
-  for_each   = aws_ecr_repository.svc
-  repository = each.value.name
+  for_each   = toset(local.services)
+  repository = aws_ecr_repository.svc[each.key].name
 
   policy = jsonencode({
     rules = [{

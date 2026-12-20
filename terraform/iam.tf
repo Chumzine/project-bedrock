@@ -88,11 +88,6 @@ resource "aws_iam_user_policy_attachment" "dev_readonly" {
 }
 
 # ---------- GitHub Actions OIDC (Stage 6) ----------
-resource "aws_iam_openid_connect_provider" "github" {
-  url             = "https://token.actions.githubusercontent.com"
-  client_id_list  = ["sts.amazonaws.com"]
-  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1"]
-}
 
 data "aws_iam_policy_document" "github_assume" {
   statement {
@@ -100,7 +95,7 @@ data "aws_iam_policy_document" "github_assume" {
 
     principals {
       type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.github.arn]
+      identifiers = [data.aws_iam_openid_connect_provider.github.arn]
     }
 
     condition {
@@ -125,4 +120,10 @@ resource "aws_iam_role" "github_actions" {
 resource "aws_iam_role_policy_attachment" "github_admin" {
   role       = aws_iam_role.github_actions.name
   policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+}
+
+# Existing GitHub OIDC provider in this account (shared with another project).
+# Read it, do not manage it, so terraform destroy never removes it.
+data "aws_iam_openid_connect_provider" "github" {
+  url = "https://token.actions.githubusercontent.com"
 }
